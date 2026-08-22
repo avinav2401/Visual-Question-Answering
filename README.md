@@ -56,7 +56,7 @@ This project aims to replicate that dual-processing capability, featuring a prod
 To provide the highest possible accuracy and a unified user experience, both the Android and Web platforms now utilize a single, powerful cloud architecture.
 
 ### The ViLT Architecture
-*Deployed on Hugging Face Spaces via FastAPI and PyTorch*
+*Deployed on Hugging Face Spaces via FastAPI and PyTorch* [Hugging Face](https://huggingface.co/spaces/avinavpri/vqa-backend)
 
 The system integrates three powerful pipelines behind a unified API:
 
