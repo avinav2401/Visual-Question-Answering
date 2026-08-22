@@ -298,13 +298,14 @@ document.addEventListener('DOMContentLoaded', () => {
             renderResults(data, currentMode);
         } catch (err) {
             console.error(err);
-            if (err.message === 'Failed to fetch' || err.message.includes('NetworkError') || err.message.includes('ERR_CONNECTION_REFUSED')) {
+            const errHint = document.querySelector('.err-hint');
+            if (err.message === 'Failed to fetch' || err.message.includes('NetworkError') || err.message.includes('ERR_CONNECTION_REFUSED') || err.message.includes('503')) {
                 errorText.innerHTML = 'Go to <a href="https://huggingface.co/spaces/avinavpri/vqa-backend" target="_blank" style="color: #a78bfa; text-decoration: underline;">https://huggingface.co/spaces/avinavpri/vqa-backend</a> to restart the server.';
+                if (errHint) errHint.style.display = 'none';
             } else {
                 errorText.textContent = err.message || 'Could not connect to the backend.';
+                if (errHint) errHint.style.display = 'block';
             }
-            const errHint = document.querySelector('.err-hint');
-            if (errHint) errHint.style.display = 'block';
             showState(errorState);
         } finally {
             syncBtn();

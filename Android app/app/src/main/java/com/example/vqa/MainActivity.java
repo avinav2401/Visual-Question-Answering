@@ -149,6 +149,13 @@ public class MainActivity extends AppCompatActivity {
         currentMode = mode;
         if (isNavigating) toggleNavigation();
 
+        tvAnswer.setVisibility(View.GONE);
+        tvAnswer.setText("");
+        btnTts.setVisibility(View.GONE);
+        if (textToSpeech != null) {
+            textToSpeech.stop();
+        }
+
         btnMic.setVisibility(View.VISIBLE);
 
         if (mode.equals("VQA")) {
@@ -528,7 +535,11 @@ public class MainActivity extends AppCompatActivity {
                             }
                         } else {
                             if (!currentMode.equals("NAV")) {
-                                tvAnswer.setText("Server Error: " + response.code());
+                                if (response.code() == 503) {
+                                    tvAnswer.setText("Go to https://huggingface.co/spaces/avinavpri/vqa-backend to restart the server.");
+                                } else {
+                                    tvAnswer.setText("Server Error: " + response.code());
+                                }
                                 tvAnswer.setVisibility(View.VISIBLE);
                             }
                         }
