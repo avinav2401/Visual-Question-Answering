@@ -298,7 +298,11 @@ document.addEventListener('DOMContentLoaded', () => {
             renderResults(data, currentMode);
         } catch (err) {
             console.error(err);
-            errorText.textContent = err.message || 'Could not connect to the backend.';
+            if (err.message === 'Failed to fetch' || err.message.includes('NetworkError') || err.message.includes('ERR_CONNECTION_REFUSED')) {
+                errorText.innerHTML = 'Go to <a href="https://huggingface.co/spaces/avinavpri/vqa-backend" target="_blank" style="color: #a78bfa; text-decoration: underline;">https://huggingface.co/spaces/avinavpri/vqa-backend</a> to restart the server.';
+            } else {
+                errorText.textContent = err.message || 'Could not connect to the backend.';
+            }
             const errHint = document.querySelector('.err-hint');
             if (errHint) errHint.style.display = 'block';
             showState(errorState);

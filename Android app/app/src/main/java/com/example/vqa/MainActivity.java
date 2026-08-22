@@ -480,7 +480,11 @@ public class MainActivity extends AppCompatActivity {
                     if (!currentMode.equals("NAV")) {
                         progressBar.setVisibility(View.GONE);
                         btnSubmit.setEnabled(true);
-                        tvAnswer.setText("Error: " + e.getMessage());
+                        if (e instanceof java.net.ConnectException || (e.getMessage() != null && e.getMessage().contains("Failed to connect"))) {
+                            tvAnswer.setText("Go to https://huggingface.co/spaces/avinavpri/vqa-backend to restart the server.");
+                        } else {
+                            tvAnswer.setText("Error: " + e.getMessage());
+                        }
                         tvAnswer.setVisibility(View.VISIBLE);
                     }
                 });
