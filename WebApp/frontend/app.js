@@ -335,22 +335,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.speechSynthesis.speak(window.currentUtterance);
             }
 
-            // Others
+            // Others - Hidden for BLIP since it generates one definitive answer
             otherListEl.innerHTML = '';
-            preds.slice(1).forEach((pred, i) => {
-                const pct = (pred.confidence * 100).toFixed(1);
-                const row = document.createElement('div');
-                row.className = 'other-row';
-                row.innerHTML = `
-                    <div class="other-bar" style="width:0%"></div>
-                    <span class="other-name">${esc(pred.answer)}</span>
-                    <span class="other-pct">${pct}%</span>
-                `;
-                otherListEl.appendChild(row);
-                setTimeout(() => row.querySelector('.other-bar').style.width = pct + '%', 60 + i * 60);
-            });
-            document.querySelector('.others-block').style.display = 'block';
-            document.querySelector('.result-model').textContent = '⚡ dandelin/vilt-b32-finetuned-vqa';
+            document.querySelector('.others-block').style.display = 'none';
+            document.querySelector('.result-model').textContent = '⚡ Salesforce/blip-vqa-base';
 
         } else if (currentMode === 'ocr') {
             const text = data.text || 'No text found in the image.';

@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from io import BytesIO
 from PIL import Image
 import torch
-from transformers import ViltProcessor, ViltForQuestionAnswering
+from transformers import BlipProcessor, BlipForQuestionAnswering
 import numpy as np
 import easyocr
 from ultralytics import YOLO
@@ -17,7 +17,7 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -26,9 +26,9 @@ app.add_middleware(
 device = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"Using device: {device}")
 
-# Load the ViLT model and processor
-processor = ViltProcessor.from_pretrained("dandelin/vilt-b32-finetuned-vqa")
-model = ViltForQuestionAnswering.from_pretrained("dandelin/vilt-b32-finetuned-vqa").to(device)
+# Load the BLIP model and processor
+processor = BlipProcessor.from_pretrained("Salesforce/blip-vqa-base")
+model = BlipForQuestionAnswering.from_pretrained("Salesforce/blip-vqa-base").to(device)
 
 # Initialize EasyOCR (uses GPU if available automatically, but we can force it)
 ocr_reader = easyocr.Reader(['en'], gpu=(device == "cuda"))
@@ -53,7 +53,14 @@ def resolve_context(question: str, last_answer: str) -> str:
 
 @app.post("/predict")
 def predict(question: str = Form(...), session_id: str = Form(None), image: UploadFile = File(...)):
-    image_bytes = image.file.read()
+    if len(question) > 255:
+        raise HTTPException(status_code=400, detail="Question too long")
+        
+    MAX_FILE_SIZE = 10 * 1024 * 1024
+    image_bytes = image.file.read(MAX_FILE_SIZE + 1)
+    if len(image_bytes) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File too large")
+        
     try:
         img = Image.open(BytesIO(image_bytes))
         from PIL import ImageOps
@@ -66,23 +73,19 @@ def predict(question: str = Form(...), session_id: str = Form(None), image: Uplo
         history = session_memory[session_id]
         context_question = resolve_context(question, history)
         
-    encoding = processor(img, context_question, return_tensors="pt").to(device)
+    inputs = processor(img, context_question, return_tensors="pt").to(device)
     
     with torch.no_grad():
-        outputs = model(**encoding)
+        out = model.generate(**inputs)
     
-    logits = outputs.logits[0]
-    probs = torch.nn.functional.softmax(logits, dim=-1)
-    top_5_probs, top_5_indices = torch.topk(probs, 5)
+    best_answer = processor.decode(out[0], skip_special_tokens=True)
     
-    results = []
-    for prob, idx in zip(top_5_probs, top_5_indices):
-        results.append({
-            "answer": model.config.id2label[idx.item()],
-            "confidence": prob.item()
-        })
-        
-    best_answer = results[0]["answer"]
+    results = [
+        {
+            "answer": best_answer,
+            "confidence": 1.0
+        }
+    ]
     
     if session_id:
         session_memory[session_id] = best_answer
@@ -91,7 +94,11 @@ def predict(question: str = Form(...), session_id: str = Form(None), image: Uplo
 
 @app.post("/ocr")
 def extract_text(image: UploadFile = File(...)):
-    image_bytes = image.file.read()
+    MAX_FILE_SIZE = 10 * 1024 * 1024
+    image_bytes = image.file.read(MAX_FILE_SIZE + 1)
+    if len(image_bytes) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File too large")
+        
     try:
         img = Image.open(BytesIO(image_bytes))
         from PIL import ImageOps
@@ -142,7 +149,11 @@ def extract_text(image: UploadFile = File(...)):
 
 @app.post("/navigate")
 def navigate(image: UploadFile = File(...)):
-    image_bytes = image.file.read()
+    MAX_FILE_SIZE = 10 * 1024 * 1024
+    image_bytes = image.file.read(MAX_FILE_SIZE + 1)
+    if len(image_bytes) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File too large")
+        
     try:
         img = Image.open(BytesIO(image_bytes))
         from PIL import ImageOps
