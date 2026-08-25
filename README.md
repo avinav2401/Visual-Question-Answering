@@ -26,7 +26,7 @@ This platform is powered by three distinct AI models, seamlessly unified into on
 
 | Mode | Model | Example |
 | :--- | :--- | :--- |
-| 👁️‍🗨️ **Vision** | `ViLT` | *"What is on the table?"* |
+| 👁️‍🗨️ **Vision** | `BLIP` | *"What is on the table?"* |
 | 📝 **OCR** | `EasyOCR` | *"Read this medicine label."* |
 | 🚶 **Navigation** | `YOLOv8` | *"chair ahead"* or *"Path is clear."* |
 
@@ -51,16 +51,16 @@ This project aims to replicate that dual-processing capability, featuring a prod
 
 ---
 
-## ⚙️ System Architecture (Vision-and-Language Transformer)
+## ⚙️ System Architecture (BLIP & Transformers)
 
 To provide the highest possible accuracy and a unified user experience, both the Android and Web platforms now utilize a single, powerful cloud architecture.
 
-### The ViLT Architecture
+### The BLIP Architecture
 *Deployed on Hugging Face Spaces via FastAPI and PyTorch* [Hugging Face](https://huggingface.co/spaces/avinavpri/vqa-backend)
 
 The system integrates three powerful pipelines behind a unified API:
 
-- **ViLT (Vision-and-Language Transformer)**: Tokenizes both image patches and text tokens directly into a single transformer for visual QA.
+- **BLIP (Bootstrapping Language-Image Pre-training)**: Leverages a multimodal mixture of encoder-decoder models to generate highly accurate and descriptive answers for visual QA.
 - **YOLOv8 (Ultralytics)**: Real-time object detection for the continuous Navigation Assistant.
 - **EasyOCR**: Lightweight Optical Character Recognition for document and sign reading.
 
@@ -73,7 +73,7 @@ graph TD
 
     subgraph Backend [Unified AI Server - FastAPI]
         B[API Router]
-        V[ViLT Transformer <br> VQA]
+        V[BLIP Transformer <br> VQA]
         Y[YOLOv8 <br> Navigation]
         O[EasyOCR <br> Text Reading]
     end
@@ -161,7 +161,7 @@ This repository serves as a comprehensive showcase of modern AI and App Developm
 
 | **Domain** | **Concepts Demonstrated** |
 | :--- | :--- |
-| **Deep Learning & AI** | ✅ ViT & Transformer Architectures<br>✅ Object Detection (YOLOv8)<br>✅ Optical Character Recognition (OCR)<br>✅ Multimodal Learning & Feature Fusion |
+| **Deep Learning & AI** | ✅ BLIP & Transformer Architectures<br>✅ Object Detection (YOLOv8)<br>✅ Optical Character Recognition (OCR)<br>✅ Multimodal Learning & Feature Fusion |
 | **Voice & NLP** | ✅ Low-Latency Intent Routing<br>✅ Speech Recognition (STT)<br>✅ Text-to-Speech Synthesis (TTS) |
 | **Cloud & API Engineering** | ✅ RESTful API Design (FastAPI)<br>✅ Cloud Deployment (Hugging Face Spaces, Vercel)<br>✅ CORS & Reverse Proxying<br>✅ Async Programming & Threadpools |
 | **Performance Optimization** | ✅ GPU Hardware Acceleration Support (CUDA)<br>✅ Memory Management (TTLCache)<br>✅ Frontend Blob Management (`createObjectURL`)<br>✅ Disk I/O Minimization (`ImageProxy`) |
